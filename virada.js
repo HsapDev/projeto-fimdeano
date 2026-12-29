@@ -8,21 +8,21 @@ const gifts=[
 const acts=[
  [-1,0,'O primeiro dia'],[-1,1,'Kit de sobrevivência'],[0,3,'Daniel.exe'],[1,17,'Mestre dos prompts'],[1,4,'00:15:00'],[0,5,'Férias do chefe'],[-1,6,'Setembro chegou'],[0,7,'Daniel Amodeus'],[2,8,'Era só ver TV'],[2,9,'1,5 GB por bloco'],[2,18,'O delírio do Capitão API'],[2,10,'Fecha o VLC!'],[-1,11,'A caça ao intervalo'],[1,12,'Sincronização perfeita'],[-1,13,'A última auditoria']
 ];
-const music=[0,1,2].map(n=>{let a=new Audio('assets/m'+n+'.mp3');a.loop=true;return a});
+const dublagem=criarDublagem();
+const trilha=criarTrilha(dublagem.audio);
+// Uma trilha por cenário, tanto no tour quanto na exploração.
+const faixas=[0,0,1,1,1,0,2,2,1,1,1,1,1,0,2];
 const found=new Set();
-let engine,mode='home',act=0,track,voice,muted=true,changed=false,timer,until,wasTour=false,party=false,auto=false,waiting=0;
+let engine,mode='home',act=0,muted=true,changed=false,timer,until,wasTour=false,party=false,waiting=0;
 const now=()=>Date.now();
-function sound(){for(let a of [...music,voice].filter(Boolean))a.muted=muted;
- $('#mute use').setAttribute('href',muted?'#silent':'#sound');$('#mute').ariaLabel=muted?'Ativar som':'Silenciar som'}
-function run(a){a.play().catch(()=>{})}
-function score(i){
- if(track!==music[i]){track?.pause();track=music[i];if(track)track.currentTime=0}
- if(track){track.volume=.2;sound();run(track)}
+function sound(){
+ dublagem.audio.muted=trilha.audio.muted=muted;
+ $('#mute use').setAttribute('href',muted?'#silent':'#sound');$('#mute').ariaLabel=muted?'Ativar som':'Silenciar som'
 }
-function speak(n){
- voice?.pause();voice=new Audio('assets/v'+n+'.mp3');sound();run(voice)
+function speak(n,fim){
+ sound();dublagem.tocar('v'+n,fim)
 }
-function stop(){clearTimeout(timer);clearTimeout(waiting);voice?.pause()}
+function stop(){clearTimeout(timer);clearTimeout(waiting);dublagem.parar()}
 function btn(text,click,primary=false){let b=document.createElement('button');b.textContent=text;if(primary)b.className='primary';b.onclick=click;return b}
 function panel(tag,title,desc,...buttons){
  $('#tag').textContent=tag;$('#title').textContent=title;$('#desc').textContent=desc;$('#actions').replaceChildren(...buttons)
@@ -41,14 +41,14 @@ function setStage(i){
 }
 function explore(i){
  stop();init();mode='visit';act=i;engine.free=false;tags.hidden=true;setStage(i);
- score(i<2||i===5?0:i===14||i===6?2:1);speak(acts[i][1]);
+ speak(acts[i][1]);trilha.tocar(faixas[i]);dublagem.preparar(acts[(i+1)%acts.length][1]);
  panel('CENÁRIO '+String(i+1).padStart(2,'0')+' / 15',lugares[i],falas[acts[i][1]],
  btn('← Anterior',()=>explore((i+14)%15)),btn('Ver tour daqui',()=>tour(i)),btn('Brindes',free),btn('Próximo →',()=>explore((i+1)%15),true))
 }
 let resumeTour=false;
 function atlas(){
  resumeTour=mode==='tour';if(resumeTour)pause();
- if(mode==='visit'){voice.pause();engine.sets?.pause(true)}
+ if(mode==='visit'){dublagem.pausar();trilha.pausar();engine.sets?.pause(true)}
  modal.classList.add('atlas');
  show('<div class="copy"><small>VIRADA DO APMON</small><h2>Escolha um cenário</h2><p>Arraste para girar a câmera e use a roda do mouse para aproximar.</p><div id="gallery"></div></div>',btn('Ir à mesa dos brindes',()=>{leaveAtlas();free()},true));
  lugares.forEach((title,i)=>{
@@ -61,23 +61,36 @@ function leaveAtlas(){modal.classList.remove('atlas');modal.close()}
 $('#mapa').onclick=atlas;
 function tour(i=0){
  stop();init();if(i>=acts.length){free();return}
- mode='tour';act=i;setStage(i);engine.free=false;tags.hidden=true;
+ mode='tour';act=i;until=null;setStage(i);engine.free=false;tags.hidden=true;
  let [id,n,title]=acts[i];engine.aim(id);
- score(i<2||i===5?0:i<5||i===8||i===9?1:2);speak(n);
+ speak(n,()=>{
+   // O avanço automático depende do fim da gravação, inclusive com rede lenta.
+   if(mode==='tour'&&act===i)agendarProximo(400)
+ });
+ trilha.tocar(faixas[i]);dublagem.preparar(acts[i+1]?.[1]);
  panel('ATO '+String(i+1).padStart(2,'0')+' / '+acts.length+'   •   '+lugares[i].toUpperCase(),title,falas[n],
  btn('Brindes',free),btn('Pausar',pause),btn(i===acts.length-1?'Abrir brindes':'Próximo →',()=>tour(i+1),true));
- until=now()+9400;timer=setTimeout(()=>tour(i+1),9400)
 }
 let remaining;
+function agendarProximo(ms){
+ until=now()+ms;
+ timer=setTimeout(()=>tour(act+1),ms)
+}
 function pause(){
  if(mode==='tour'){
- remaining=Math.max(200,until-now());mode='paused';engine.sets?.pause(true);clearTimeout(timer);voice.pause();track.pause();$('#actions').children[1].textContent='Continuar'
+   remaining=dublagem.audio.ended?Math.max(0,(until??now()+400)-now()):null;
+   mode='paused';engine.sets?.pause(true);clearTimeout(timer);dublagem.pausar();trilha.pausar();
+   $('#actions').children[1].textContent='Continuar'
  }else if(mode==='paused'){
- mode='tour';engine.sets?.pause(false);if(!voice.ended)run(voice);run(track);until=now()+remaining;timer=setTimeout(()=>tour(act+1),remaining);$('#actions').children[1].textContent='Pausar'
+   mode='tour';engine.sets?.pause(false);
+   if(dublagem.audio.ended)agendarProximo(remaining??400);
+   else dublagem.continuar();
+   trilha.continuar();
+   $('#actions').children[1].textContent='Pausar'
  }
 }
 function free(){
- stop();init();mode='free';setStage(-1);engine.free=true;engine.aim();score(0);tags.hidden=false;
+ stop();init();mode='free';trilha.tocar(0);setStage(-1);engine.free=true;engine.aim();tags.hidden=false;
  tags.replaceChildren(...items.map((name,i)=>{let b=btn((found.has(i)?'✓ ':'✦ ')+name,()=>openGift(i));if(found.has(i))b.classList.add('found');return b}));
  if(engine.fallback)tags.className='flat';
  panel('EXPLORAÇÃO LIVRE   •   '+found.size+' / 3 BRINDES',found.size===3?'Chegou a hora da auditoria.':'O que veio no kit?',engine.fallback?'Escolha um brinde para revelar uma memória.':'Arraste para girar, use a roda para aproximar e clique nos brindes.',
@@ -94,9 +107,9 @@ function openGift(i){
  show('<img alt="" src="assets/'+img+'.png"><div class="copy"><small>'+items[i].toUpperCase()+'  /  '+cast[i].toUpperCase()+'</small><h2>'+title+'</h2><p>'+story+'</p><p class="gift">✦ '+reward+'</p></div>',btn(last?'Ir para a auditoria':'Guardar brinde',()=>last?audit():closeModal(),true))
 }
 function audit(){
- stop();mode='audit';score(2);
+ stop();mode='audit';trilha.tocar(2);
  show('<img alt="Os três heróis diante do APMON" src="assets/3.png"><div class="copy"><small>APMON V2  /  BLOCO 00:15:00</small><h2>A última auditoria</h2><p id="status">Três desenvolvedores. Um anúncio perdido em quinze minutos de TV. Falta um clique.</p><progress hidden max="100"></progress></div>',btn('✦ Auditoria de IA',e=>{
- e.target.remove();score(-1);let start=now(),bar=$('progress');bar.hidden=false;
+ e.target.remove();let start=now(),bar=$('progress');bar.hidden=false;
  function step(){
  let t=(now()-start)/1000;bar.value=t*25;
  $('#status').textContent=['Sintonizando o canal…','Transportando 1,5 GB…','Conferindo fingerprints…','Ajustando o corte…'][Math.min(3,Math.floor(t))];
@@ -107,36 +120,44 @@ function audit(){
 }
 function finale(preview=true){
  if(mode==='tour')pause();wasTour=mode==='paused';stop();party=true;
- if(!changed)muted=false;score(2);
- if(!preview)speak(14);
+ if(!changed)muted=false;sound();trilha.tocar(2);
  show('<img alt="Os três comemorando" src="assets/7.png"><div class="copy"><small>'+(preview?'CONTAGEM REGRESSIVA':'APMON V2  •  FUNCIONOU, PORRA!')+'</small><div class="year">3</div></div>');
- let start=now();
+ const start=now();
  function countdown(){
  let t=(now()-start)/1000;
  $('.year').textContent=t<3?3-Math.floor(t):'2027!';
- if(t<(preview?5:9)){waiting=setTimeout(countdown,80);return}
- score(0);speak(16);
+ if(t<3){waiting=setTimeout(countdown,80)}
+ }
+ function mensagem(){
+ clearTimeout(waiting);
+ speak(16);trilha.tocar(0);
  show('<div class="copy"><small>DANIEL  •  HENRIQUE  •  CAUÃ</small><h2>Feliz 2027!</h2><p id="msg">A gente entrou naquela sala e saiu com uma caneca, um bombom e uma garrafa. Só no fim do ano deu pra perceber o que mais veio no kit. Dois amigos pra rir quando o computador pegasse fogo. Valeu por cada intervalo desses quinze minutos.</p></div>',btn('Resumir',e=>{$('#msg').textContent='Valeu por 2026, seus malucos. Amo vocês. Agora fecha o VLC.';e.target.remove()}),btn('Pós-créditos →',()=>{
- stop();score(-1);speakEffect();show('<img alt="" src="assets/6.png"><div class="copy"><small>08:01  /  MENSAGEM DO CHEFE</small><h2>Bom dia, pessoal.</h2><p>Estava pensando aqui em umas melhorias para o APMON V3…</p></div>',btn('Voltar',closeModal,true),btn('Rever a virada',()=>finale()))
+ stop();trilha.parar();dublagem.tocar('e3');show('<img alt="" src="assets/6.png"><div class="copy"><small>08:01  /  MENSAGEM DO CHEFE</small><h2>Bom dia, pessoal.</h2><p>Estava pensando aqui em umas melhorias para o APMON V3…</p></div>',btn('Voltar',closeModal,true),btn('Rever a virada',()=>finale()))
  },true))
- }countdown()
+ }
+ countdown();
+ if(preview)timer=setTimeout(mensagem,5000);
+ else speak(14,()=>{timer=setTimeout(mensagem,Math.max(0,5000-(now()-start)))});
+ dublagem.preparar(16)
 }
-function speakEffect(){voice=new Audio('assets/e3.mp3');sound();run(voice)}
 function closeModal(){
  if(modal.classList.contains('atlas')){
- leaveAtlas();if(resumeTour)pause();else if(mode==='visit'){engine.sets?.pause(false);if(!voice.ended)run(voice)}return
+ leaveAtlas();if(resumeTour)pause();else if(mode==='visit'){engine.sets?.pause(false);dublagem.continuar();trilha.continuar()}return
  }
  stop();modal.close();party=false;
- if(mode==='home'){score(-1);muted=true;sound();return}
+ if(mode==='home'){if(!changed)muted=true;sound();if(muted)trilha.parar();else trilha.tocar(0);return}
  if(mode==='visit'){explore(act);return}
  if(wasTour&&mode==='paused'){wasTour=false;tour(act);return}
  free()
 }
 $('#close').onclick=closeModal;modal.oncancel=e=>{e.preventDefault();closeModal()};
-$('#home').onclick=()=>{stop();mode='home';muted=true;changed=false;sound();if(engine)engine.active=false;score(-1);game.hidden=true;document.body.classList.remove('inside')};
+$('#home').onclick=()=>{stop();trilha.parar();mode='home';muted=true;changed=false;sound();if(engine)engine.active=false;game.hidden=true;document.body.classList.remove('inside')};
 $('#tour').onclick=()=>tour();$('#free').onclick=atlas;
 $('#preview').onclick=$('#clock').onclick=()=>finale();
-$('#mute').onclick=()=>{changed=true;muted=!muted;sound();if(mode==='home')score(muted?-1:0)};
+$('#mute').onclick=()=>{changed=true;muted=!muted;sound();
+ if(mode==='home'){if(muted)trilha.pausar();else trilha.tocar(0)}
+ else if(!muted&&mode!=='paused')trilha.continuar()
+};
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 let left;
 function clock(){

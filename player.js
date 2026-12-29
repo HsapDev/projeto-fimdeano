@@ -1,6 +1,43 @@
 const $=s=>document.querySelector(s),v=$('video'),body=document.body,d=$('dialog'),audit=$('#audit'),seek=$('#seek');
 const chapters=[[0,'Abertura'],[5,'A contratação'],[32,'Desenvolvimento any%'],[41,'Henrique e as IAs'],[59,'Férias do chefe'],[77,'Daniel Amodeus'],[86,'APMON V2'],[104,'O delírio de Cauã'],[140,'A última auditoria'],[166,'Valeu, 2026'],[189,'Pós-créditos']];
 let timer,resume=false,cc=true,passed=false;
+// A versão publicada reutiliza a imagem do MP4 e reproduz a mixagem corrigida.
+const mix = new Audio();
+mix.preload = 'auto';
+let som = mix;
+v.muted = true;
+
+function usarOriginal() {
+ if (som === v) return;
+ som = v;
+ mix.pause();
+ v.volume = mix.volume;
+ v.muted = mix.muted;
+ atualizarVolume();
+}
+
+function alinhar() {
+ if (som === v || v.seeking || !Number.isFinite(v.currentTime)) return;
+ if (Math.abs(mix.currentTime - v.currentTime) > .1) mix.currentTime = v.currentTime;
+}
+
+function tocarMix() {
+ if (som === v || v.paused || v.ended) return;
+ alinhar();
+ if (mix.paused) mix.play().catch(e => {
+   if (e.name !== 'AbortError') usarOriginal();
+ });
+}
+
+mix.addEventListener('error', usarOriginal);
+mix.src = 'assets/filme.m4a';
+v.addEventListener('playing', tocarMix);
+v.addEventListener('seeked', tocarMix);
+v.addEventListener('timeupdate', alinhar);
+v.addEventListener('ratechange', () => { mix.playbackRate = v.playbackRate });
+for (const evento of ['pause', 'waiting', 'seeking', 'ended']) {
+ v.addEventListener(evento, () => mix.pause());
+}
 function clock(t){return Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')}
 function reveal(){
  clearTimeout(timer);body.classList.remove('quiet');
@@ -8,10 +45,12 @@ function reveal(){
 }
 function play(){
  body.classList.add('playing');
- v.play().catch(e=>{if(e.name!=='AbortError'){$('#sub').textContent='Abra o arquivo APMON.mp4 na pasta do site.';v.controls=true}})
+ v.play().catch(e=>{if(e.name!=='AbortError'){$('#sub').textContent='Abra o arquivo APMON.mp4 na pasta do site.';v.controls=true;mix.pause()}});
+ tocarMix()
 }
 function jump(t){
  t=Math.max(0,Math.min(198,t));v.currentTime=t;
+ if(som===mix)mix.currentTime=t;
  passed=t>=151;audit.hidden=true;reveal()
 }
 function toggle(){
@@ -44,12 +83,13 @@ $('.brand').onclick=()=>{v.pause();jump(0);body.classList.remove('playing');$('#
 $('#cc').onclick=()=>{cc=!cc;$('#cc').setAttribute('aria-pressed',cc);render()};
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 seek.oninput=()=>jump(+seek.value);
-$('#volume').oninput=e=>{v.volume=+e.target.value;v.muted=false};
-$('#mute').onclick=()=>{if(!v.volume)v.volume=.85;else v.muted=!v.muted};
-v.onvolumechange=()=>{
- let off=v.muted||!v.volume;$('#volume').value=off?0:v.volume;
+$('#volume').oninput=e=>{som.volume=+e.target.value;som.muted=false};
+$('#mute').onclick=()=>{if(!som.volume)som.volume=.85;else som.muted=!som.muted};
+function atualizarVolume(){
+ let off=som.muted||!som.volume;$('#volume').value=off?0:som.volume;
  $('#waves').setAttribute('d',off?'m16 10 5 5m0-5-5 5':'M16 8q4 4 0 8m3-11q7 7 0 14');$('#mute').ariaLabel=off?'Ativar som':'Desligar som'
 };
+mix.onvolumechange=v.onvolumechange=atualizarVolume;
 $('#skip').onclick=()=>{jump(chapters.find(([s])=>s>v.currentTime+.2)?.[0]??0);play()};
 for(let [s,name] of chapters){
  let b=document.createElement('button');b.innerHTML='<small>'+clock(s)+'</small>'+name;

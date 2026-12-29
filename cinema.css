@@ -99,3 +99,6 @@ body:is([data-scene="20"],[data-scene="21"]) .label{justify-content:center;margi
 body:is([data-scene="20"],[data-scene="21"]) .label:before{display:none}
 body:is([data-scene="20"],[data-scene="21"]) .tag{max-width:none;margin-top:1.5vh}
 body:is([data-scene="20"],[data-scene="21"]) #shade{background:linear-gradient(#03080999,transparent 30%,#040809d9 74%,#040809)}
+
+.repetir-audio{position:fixed;z-index:20;top:16vh;left:50%;translate:-50% 0;background:#ffcb58;color:#161327;border:0;border-radius:2em;padding:10px 18px;font:bold 15px Arial;cursor:pointer;box-shadow:0 2px 12px #0008}
+.repetir-audio:hover{color:#161327;background:#ffe096}

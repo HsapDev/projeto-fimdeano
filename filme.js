@@ -1,56 +1,78 @@
 const $=s=>document.querySelector(s), story=$('#story'), still=$('#still'), dialog=$('#chapters');
 const sections=['Abertura','A contratação','Desenvolvimento any%','Férias do chefe','Daniel Amodeus','APMON V2','A última auditoria','Valeu, 2026'];
-// capítulo, imagem, fala, trilha, cartela, título, detalhe
+// capítulo, imagem, fala, cartela, título, detalhe
 const scenes=[
-[0,0,-1,0],
-[1,1,0,0,'Arquivo da Propaganda  /  2026','O primeiro<br><b>dia.</b>','Três contratações. Nenhum aviso.'],
-[1,1,1,0,'Inventário inicial','O kit de<br><b>sobrevivência.</b>','01 Caneca &nbsp; / &nbsp; 01 Bombom &nbsp; / &nbsp; 01 Garrafa'],
-[1,11,2,0,'Novos funcionários','Daniel.<br>Henrique.<br><b>Cauã.</b>','Sr. Coragem'],
-[2,6,3,1,'Speedrun  /  Desenvolvimento any%','Só mais<br><b>um site.</b>','Scraping desbloqueado • +500 XP'],
-[2,6,4,1,'Henrique  /  Recorde pessoal','00:14:57','Sanidade mental −87%'],
-[3,4,5,0,'Setembro  /  Dia 01 sem o chefe','Ele vai<br><b>voltar?</b>','Previsão de retorno • depois das férias'],
-[3,2,6,2,'Setembro  /  Treino diário','Todo dia<br><b>o grosso.</b>','Henrique & Cauã • Série 01 de 30'],
-[4,5,7,2,'Outubro  /  A ascensão','Daniel<br><b>Amodeus.</b>','Cybersec Master • QA Supremo'],
-[5,2,8,1,'APMON V2  /  O projeto mais satânico já feito','É só ver<br><b>TV.</b>','Estimativa inicial • dois palitos'],
-[5,9,9,1,'Missão 01  /  Captura','1,5 GB<br><b>por bloco.</b>','Sintonizando canal…'],
-[5,9,10,1,'Dezembro  /  Sinal perdido','Fecha<br>o <b>VLC.</b>','Porta UDP ocupada • gravador sem sinal'],
-[5,9,11,1,'Missão 02  /  Análise','Cadê a<br><b>mosca?</b>','Logo da emissora ausente • possível intervalo'],
-[5,6,12,0,'Duração de cada bloco de gravação','00:15:<b>00</b>','Henrique • sincronização perfeita'],
-[6,3,13,2,'Batalha final  /  Três contra um','A última<br><b>auditoria.</b>','Daniel • Ninja dos testes'],
-[6,9,-1,-1],
-[6,7,14,2,'APMON V2  /  Anúncio detectado','Funcionou,<br><b>porra!</b>','Corte aprovado • pronto para salvar'],
-[7,10,15,0,'31 de dezembro  /  De volta àquela sala','A mesma<br><b>mesa.</b>','Uma caneca. Um papel de bombom. Uma garrafa.'],
-[7,7,16,0,'Daniel  /  Henrique  /  Cauã','Obrigado,<br><b>2026.</b>','Que venha 2027.'],
-[7,6,-1,0,'Mensagem do chefe  /  08:01','Bom dia, pessoal.<br>Estava pensando aqui em umas melhorias para o APMON V3…']
+[0,0,-1],
+[1,1,0,'Arquivo da Propaganda  /  2026','O primeiro<br><b>dia.</b>','Três contratações. Nenhum aviso.'],
+[1,1,1,'Inventário inicial','O kit de<br><b>sobrevivência.</b>','01 Caneca &nbsp; / &nbsp; 01 Bombom &nbsp; / &nbsp; 01 Garrafa'],
+[1,11,2,'Novos funcionários','Daniel.<br>Henrique.<br><b>Cauã.</b>','Sr. Coragem'],
+[2,6,3,'Speedrun  /  Desenvolvimento any%','Só mais<br><b>um site.</b>','Scraping desbloqueado • +500 XP'],
+[2,6,4,'Henrique  /  Recorde pessoal','00:14:57','Sanidade mental −87%'],
+[3,4,5,'Setembro  /  Dia 01 sem o chefe','Ele vai<br><b>voltar?</b>','Previsão de retorno • depois das férias'],
+[3,2,6,'Setembro  /  Treino diário','Todo dia<br><b>o grosso.</b>','Henrique & Cauã • Série 01 de 30'],
+[4,5,7,'Outubro  /  A ascensão','Daniel<br><b>Amodeus.</b>','Cybersec Master • QA Supremo'],
+[5,2,8,'APMON V2  /  O projeto mais satânico já feito','É só ver<br><b>TV.</b>','Estimativa inicial • dois palitos'],
+[5,9,9,'Missão 01  /  Captura','1,5 GB<br><b>por bloco.</b>','Sintonizando canal…'],
+[5,9,10,'Dezembro  /  Sinal perdido','Fecha<br>o <b>VLC.</b>','Porta UDP ocupada • gravador sem sinal'],
+[5,9,11,'Missão 02  /  Análise','Cadê a<br><b>mosca?</b>','Logo da emissora ausente • possível intervalo'],
+[5,6,12,'Duração de cada bloco de gravação','00:15:<b>00</b>','Henrique • sincronização perfeita'],
+[6,3,13,'Batalha final  /  Três contra um','A última<br><b>auditoria.</b>','Daniel • Ninja dos testes'],
+[6,9,-1],
+[6,7,14,'APMON V2  /  Anúncio detectado','Funcionou,<br><b>porra!</b>','Corte aprovado • pronto para salvar'],
+[7,10,15,'31 de dezembro  /  De volta àquela sala','A mesma<br><b>mesa.</b>','Uma caneca. Um papel de bombom. Uma garrafa.'],
+[7,7,16,'Daniel  /  Henrique  /  Cauã','Obrigado,<br><b>2026.</b>','Que venha 2027.'],
+[7,6,-1,'Mensagem do chefe  /  08:01','Bom dia, pessoal.<br>Estava pensando aqui em umas melhorias para o APMON V3…']
 ];
 scenes.push(
- [2,12,17,1,'Speedrun   /   Henrique','Mestre dos<br><b>prompts.</b>','Gemini • dominado'],
- [5,13,18,1,'Alerta   /   Gravador parado','Cauã em<br><b>delírio.</b>','Capitão API • sem sinal']
+ [2,12,17,'Speedrun   /   Henrique','Mestre dos<br><b>prompts.</b>','Gemini • dominado'],
+ [5,13,18,'Alerta   /   Gravador parado','Cauã em<br><b>delírio.</b>','Capitão API • sem sinal']
 );
 const order=[0,1,2,3,4,20,5,6,7,8,9,10,21,11,12,13,14,15,16,17,18,19];
-const music=[0,1,2].map(n=>{let a=new Audio('assets/m'+n+'.mp3');a.loop=true;return a});
-const voices=falas.map((_,n)=>{let a=new Audio('assets/v'+n+'.mp3');a.preload='metadata';return a});
+const dublagem=criarDublagem();
+const trilha=criarTrilha(dublagem.audio);
+const faixas=[0,0,0,0,1,1,0,2,2,1,1,1,1,0,2,2,2,0,0,0,1,1];
 const effects=[0,1,2,3].map(i=>new Audio("assets/e"+i+".mp3"));let effect;
-let pos=0,on=false,paused=false,captions=true,track,voice,timer,anim,done=false,auditing=false,vol=.85,elapsed=0,previous=0,ctx;
+let pos=0,on=false,paused=false,captions=true,timer,anim,done=false,auditing=false,vol=.85,elapsed=0,previous=0,ctx;
 const num=n=>String(n).padStart(2,'0');
 function ping(hz=350,d=.14){
  if(!on||paused)return;
  ctx??=new AudioContext();ctx.resume();let osc=ctx.createOscillator(),g=ctx.createGain();osc.connect(g);g.connect(ctx.destination);osc.frequency.value=hz;g.gain.value=.08*vol;g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+d);osc.start();osc.stop(ctx.currentTime+d)
 }
 function levels(){
- music.forEach(a=>a.volume=on?vol*(voice&&!voice.ended?.22:.42):0);
- voices.forEach(a=>a.volume=on?vol:0);effects.forEach(a=>a.volume=on?vol*.36:0);
+ dublagem.audio.volume=vol;trilha.nivel(vol);
+ effects.forEach(a=>a.volume=on?vol*(a===effects[2]?.27:.8):0);
  $('#sound span').textContent=on?'Som ligado':'Som desligado';$('#sound').ariaLabel=on?'Desligar som':'Ativar som';$('#waves').setAttribute('d',on?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 10 5 5m0-5-5 5');
  $('#volume').hidden=!on
 }
+function playEffect(){
+ if(!effect)return;
+ if(paused||!on)effect.pause();
+ else if(!effect.ended)effect.play().catch(e=>{
+   if(e.name!=='AbortError')console.warn('Efeito sonoro indisponível',e)
+ })
+}
 function playAudio(){
  levels();
- for(let a of [track,voice,effect])if(a){if(paused||!on)a.pause();else if(!a.ended||a===track)a.play().catch(()=>{})}
+ const v=scenes[pos][2];
+ if(paused||!on)dublagem.pausar();
+ else if(v>=0){
+   if(!iniciou){
+     dublagem.tocar('v'+v);
+     iniciou=true
+   }else dublagem.continuar()
+ }
+ if(paused||!on)trilha.pausar();else trilha.tocar(faixas[pos]);
+ playEffect()
 }
-function audioFor(m,v){
- if(track!==music[m]||pos===0){track?.pause();track=music[m];if(track)track.currentTime=0}
- effect?.pause();effect=effects[({21:1,11:1,16:2,19:3})[pos]];if(effect)effect.currentTime=0;voice?.pause();voice=voices[v];if(voice){voice.currentTime=0;voice.onended=levels}
- playAudio()
+let iniciou=false;
+function audioFor(){
+ dublagem.parar();
+ iniciou=false;
+ effect?.pause();
+ effect=effects[({21:1,11:1,16:2,19:3})[pos]];
+ if(effect)effect.currentTime=0;
+ const next=order[order.indexOf(pos)+1];
+ if(next!==undefined)dublagem.preparar(scenes[next][2])
 }
 function pause(value){
  paused=value;$('#play').textContent=paused?'▶':'Ⅱ';$('#play').title=$('#play').ariaLabel=paused?'Continuar':'Pausar';
@@ -81,7 +103,7 @@ function audit(){
 function tick(){
  const now=performance.now();if(!paused)elapsed+=now-previous;previous=now;if(paused)return;
  const t=elapsed/1000,tag=$('.tag')||$('#titles'),heading=$('article h2');
- if(pos===7&&captions&&$('#sub span'))$('#sub span').textContent=(on?voice.currentTime:t)<5.2?falas[6].split('“')[0]:'E agora, em setembro, vai entrar o grosso. Vai entrar o grosso.';
+ if(pos===7&&captions&&$('#sub span'))$('#sub span').textContent=(on?dublagem.audio.currentTime:t)<5.2?falas[6].split('“')[0]:'E agora, em setembro, vai entrar o grosso. Vai entrar o grosso.';
  if(pos===15&&auditing){
  const k=Math.min(4,Math.floor(t/1.12));
  const status=['01 / Recebendo sinal…','02 / Intervalo comercial localizado','03 / Ajustando início e fim…','04 / Bombom · 00:30 · Pronto para salvar','Corte aprovado ✓'][k];
@@ -90,7 +112,6 @@ function tick(){
  if(k>=3){$('.preview strong').textContent='O primeiro bombom.';$('#audit').textContent='✓ Pronto para salvar'}
  if(t>5.6){done=true;go(16)}
  }
- if(pos===19&&t>2.7&&!track.paused)track.pause();
  if(pos===17){
  const flash=[10,1,6,4,5,2,3,7,10][Math.max(0,Math.min(8,Math.floor((t-2)*1.45)))];
  if(still.dataset.frame!=flash){still.dataset.frame=flash;still.style.backgroundImage='url(assets/'+flash+'.png)'}
@@ -99,14 +120,14 @@ function tick(){
  if(!tag)return;
  const seq={20:['Gemini • dominado','ChatGPT • dominado','Gemini, revisa o ChatGPT.','ChatGPT, revisa o Gemini.','Henrique • ausente'],21:['Gravador • sem sinal','Cauã • sem sanidade','Cauã — Fala comigo, pelo amor de Deus!','Gravador • digitando…','Gravador — Fecha o VLC, Cauã.'],3:['Sr. Coragem','Sr. Backend','Sr. End','Capitão API','Cauã • Senhor das Redes'],4:['Scraping desbloqueado • +500 XP','Site criado • +1.500 XP','Outro site criado • +1.500 XP','Sanidade mental • −87%'],7:['Série 01 de 30','Série 15 de 30','Série 30 de 30 • +48 kg de músculo'],8:['Cybersec Master','QA Supremo','Destruidor de bugs','Fundador do Claude*','* Segundo fontes da própria cabeça.'],10:['Sintonizando canal…','Canal encontrado • conectando à rede','Transferindo arquivo TS…','Timeout • mas no VLC funciona!'],12:['Logo da emissora ausente • possível intervalo','Fingerprint • comparando áudio','Hashing • buscando correspondências','IA • refinando os cortes'],14:['Daniel • Ninja dos testes','Henrique • Guerreiro dos 15 minutos','Cauã • Capitão API','Um último clique.']};
  if(seq[pos])tag.textContent=seq[pos][Math.min(seq[pos].length-1,Math.floor(t/1.7))];
- if(pos===5){let n=Math.floor(t);if(n<3)heading.textContent='00:14:'+ (57+n);else if(!heading.dataset.hit){heading.dataset.hit=1;heading.innerHTML='00:15:<b>00</b>';tag.textContent='Henrique saiu para cagar. De novo.';ping(790,.5);track.pause();effect=effects[0];effect.currentTime=0;if(on)effect.play().catch(()=>{})}}
+ if(pos===5){let n=Math.floor(t);if(n<3)heading.textContent='00:14:'+ (57+n);else if(!heading.dataset.hit){heading.dataset.hit=1;heading.innerHTML='00:15:<b>00</b>';tag.textContent='Henrique saiu para cagar. De novo.';ping(790,.5);effect=effects[0];effect.currentTime=0;playEffect()}}
 }
 function go(n){
  if(n<0||n>=scenes.length)return;
  if(pos===15&&n===16&&!done){$('#audit').focus();return}
  if(n<=15||n>=20)done=false;
  document.body.dataset.scene=n;pos=n;auditing=false;elapsed=0;previous=performance.now();clearInterval(timer);
- const [ch,img,v,m,l,h,d]=scenes[n];
+ const [ch,img,,l,h,d]=scenes[n];
  still.dataset.frame=img;still.style.backgroundImage='url(assets/'+img+'.png)';
  story.className=n===15?'audit':'';
  story.innerHTML=n===0?cover():n===15?panel():n===19?'<div class="label">'+l+'</div><p class="post">'+h+'</p><button class="primary" onclick="go(0)">↻ &nbsp; Voltar ao início</button>':'<div class="label">'+l+'</div><h2>'+h+'</h2><div class="tag">'+d+'</div>';
@@ -121,10 +142,10 @@ function go(n){
  $('#play').hidden=$('#cc').hidden=!n;
  anim?.kill();anim=gsap.fromTo(story,{opacity:0,y:14},{opacity:1,y:0,duration:.55,ease:'power2.out'});
  gsap.fromTo(still,{opacity:.38},{opacity:1,duration:.6});
- paused=false;audioFor(m,v);pause(false);sub();timer=setInterval(tick,70);
+ audioFor();pause(false);sub();timer=setInterval(tick,70);
  const preload=new Image();preload.src='assets/'+scenes[order[(order.indexOf(n)+1)%order.length]][1]+'.png';
 }
-$('#sound').onclick=()=>{on=!on;if(on&&voice?.ended)voice.currentTime=0;playAudio()};
+$('#sound').onclick=()=>{on=!on;if(on&&dublagem.audio.ended)iniciou=false;playAudio()};
 $('#volume').oninput=e=>{vol=e.target.value/100;levels()};
 $('#cc').onclick=()=>{captions=!captions;$('#cc').setAttribute('aria-pressed',captions);sub()};
 $('#play').onclick=()=>pause(!paused);
