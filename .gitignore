@@ -1,0 +1,8 @@
+/originais/
+/montagem/
+/previa-*
+*.zip
+node_modules/
+__pycache__/
+.env*
+/assets/set*.png

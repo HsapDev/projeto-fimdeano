@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Virada do APMON • 2027</title>
+<link rel="stylesheet" href="virada.css">
+</head><body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="star" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16.5 7.5-3 6-6 3 3-6z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6 4 Q6 2 8 3 L21 11 Q22 12 21 13 L8 21 Q6 22 6 20Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M7 4v16M17 4v16M2 9h5m10 0h5M2 15h5m10 0h5"/></symbol>
+</svg>
+<div id="art"></div><div id="world"></div><canvas id="sky"></canvas>
+<header><button id="home" title="Início"><svg viewBox="0 0 44 44" class="logo"><path fill="currentColor" stroke="none" d="M26 0Q28 16 44 18Q28 20 26 36Q24 20 8 18Q24 16 26 0M9 23Q10 31 18 32Q10 33 9 41Q8 33 0 32Q8 31 9 23M8 1Q9 6 14 7Q9 8 8 13Q7 8 2 7Q7 6 8 1"/></svg><span>Henrique S.<small>STUDIOS</small></span></button>
+<div class="tools"><button id="clock" title="Prévia da virada"><span>FALTAM PARA 2027</span><b id="time"></b></button>
+<button class="circle" id="mute" aria-label="Ativar som"><svg><use href="#silent"/></svg></button><button class="circle" id="full" aria-label="Tela cheia"><svg><use href="#expand"/></svg></button></div></header>
+<main id="intro">
+<div class="over"><svg><use href="#star"/></svg> ESPECIAL DE ANO NOVO <svg><use href="#star"/></svg></div>
+<h1>Virada do<br><strong>APMON<svg><use href="#star"/></svg></strong></h1>
+<p>Três devs, um gravador possuído e uma última auditoria antes de 2027.</p>
+<div class="row"><button class="primary" id="tour"><svg><use href="#play"/></svg>Iniciar tour</button><button id="free"><svg><use href="#compass"/></svg>Explorar cenários</button></div>
+</main>
+<footer><a href="filme.html"><svg><use href="#film"/></svg> Assistir ao filme <span>3:18</span></a><button id="preview">Prévia da virada <span>↗</span></button></footer>
+<section id="game" hidden>
+<div id="labels"></div><button id="mapa" class="mapa">▦ &nbsp; Cenários</button>
+<div id="panel"><small id="tag"></small><h2 id="title"></h2><p id="desc"></p><div id="actions" class="row"></div></div>
+</section>
+<dialog id="modal"><button id="close" aria-label="Fechar">×</button><div id="content"></div></dialog>
+<script src="assets/three.js"></script><script src="falas.js"></script><script src="cenarios.js"></script><script src="escritorio.js"></script><script src="virada.js"></script>
+</body></html>
